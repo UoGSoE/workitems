@@ -1,4 +1,15 @@
 version: 2
+
+# Flux Pro lives in a private Composer repository. Without this, every
+# Dependabot Composer run fails to authenticate. The secrets are Dependabot
+# secrets (not Actions secrets), set at organisation level.
+registries:
+  flux:
+    type: composer-repository
+    url: https://composer.fluxui.dev
+    username: ${{secrets.FLUX_USERNAME}}
+    password: ${{secrets.FLUX_LICENSE_KEY}}
+
 updates:
 
   # Maintain dependencies for GitHub Actions
@@ -6,9 +17,33 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # Don't raise PRs for releases younger than this many days: a poisoned
+    # release is usually spotted and yanked within hours or days.
+    cooldown:
+      default-days: 7
 
   # Maintain dependencies for Composer
   - package-ecosystem: "composer"
     directory: "/"
+    registries:
+      - flux
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  # Maintain dependencies for npm (front-end build)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  # Keep the Dockerfiles' base images fresh
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
