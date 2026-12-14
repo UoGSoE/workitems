@@ -39,7 +39,9 @@ unit-tests:
   stage: test
   image: $QA_IMAGE_NAME
   services:
-  - mysql:5.7
+  # MariaDB to match the new database server; the alias keeps DB_HOST=mysql in .env.gitlab working
+  - name: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    alias: mysql
   variables:
     MYSQL_DATABASE: homestead
     MYSQL_ROOT_PASSWORD: secret
@@ -170,7 +172,7 @@ deploy_to_prod:
     DOTENV: ${PROD_DOTENV}
 
 .build:
-  image: docker:stable
+  image: docker:29@sha256:ff6bd2b68a433ad63bb88db1db2087d0e6d1a5a913b3ca42dfe3cb3bd6475881
   variables:
     DOCKER_TARGET: ""
     IMAGE_NAME: ""
@@ -181,7 +183,7 @@ deploy_to_prod:
 
 .deployment:
   when: manual
-  image: docker:stable
+  image: docker:29@sha256:ff6bd2b68a433ad63bb88db1db2087d0e6d1a5a913b3ca42dfe3cb3bd6475881
   variables:
     IMAGE_NAME: ""
     TRAEFIK_BACKEND: ""

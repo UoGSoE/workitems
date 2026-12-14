@@ -97,7 +97,7 @@ services:
         target: .env
 
   redis:
-    image: redis:8.2.2
+    image: redis:8.2.13@sha256:6958cfe3442d4b115602fcba225504639ce0044f8839dd7f0923220ce9acfc15
     deploy: *default-deploy
     networks:
       - private
@@ -107,7 +107,7 @@ services:
       test: ["CMD", "redis-cli", "ping"]
 
   mysql:
-    image: mysql:5.7
+    image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
     deploy: *default-deploy
     networks:
       - private
@@ -120,7 +120,7 @@ services:
       MYSQL_PASSWORD: secret
 
   mailhog:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     deploy:
       labels:
         # note: this assumes traefik v2
