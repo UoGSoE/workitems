@@ -295,7 +295,7 @@ test('the team page runs the same number of queries however many people are on i
     collect(range(1, 2))->each(fn () => $someoneWithWork());
 
     $this->assertQueryCountStaysTheSame(
-        visiting: fn () => $this->actingAs($lead->fresh())->get(route('my-team'))->assertOk(),
-        afterAdding: fn () => collect(range(1, 3))->each(fn () => $someoneWithWork(['surname' => 'McAddedLater'])),
+        visit: fn () => $this->actingAs($lead->fresh())->get(route('my-team'))->assertOk(),
+        revisitAfterChanging: fn () => collect(range(1, 3))->each(fn () => $someoneWithWork(['surname' => 'McAddedLater'])),
     )->assertSee('McAddedLater');
 });

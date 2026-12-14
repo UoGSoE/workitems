@@ -11,8 +11,8 @@ test('my plate runs the same number of queries however much is on it', function 
     WorkItem::factory()->onPlateOf($colleague)->onHorizonOf($user, addedBy: $colleague)->create();
 
     $this->assertQueryCountStaysTheSame(
-        visiting: fn () => $this->actingAs($user->fresh())->get(route('home'))->assertOk(),
-        afterAdding: function () use ($user) {
+        visit: fn () => $this->actingAs($user->fresh())->get(route('home'))->assertOk(),
+        revisitAfterChanging: function () use ($user) {
             WorkItem::factory()->count(3)->onPlateOf($user)->create();
             User::factory()->count(3)->create()->each(fn (User $someoneElse) => WorkItem::factory()->onPlateOf($someoneElse)->onHorizonOf($user, addedBy: $someoneElse)->create(['title' => 'Added later by '.$someoneElse->id]));
         },
@@ -24,8 +24,8 @@ test('the classifieds page runs the same number of queries however much is in it
     WorkItem::factory()->count(2)->lookingForAHand()->onPlateOf(User::factory()->create())->create();
 
     $this->assertQueryCountStaysTheSame(
-        visiting: fn () => $this->actingAs($user->fresh())->get(route('looking-for-a-hand'))->assertOk(),
-        afterAdding: fn () => User::factory()->count(4)->inTeam(Team::factory()->ledBy(User::factory()->create())->create())->create()
+        visit: fn () => $this->actingAs($user->fresh())->get(route('looking-for-a-hand'))->assertOk(),
+        revisitAfterChanging: fn () => User::factory()->count(4)->inTeam(Team::factory()->ledBy(User::factory()->create())->create())->create()
             ->each(fn (User $owner) => WorkItem::factory()->lookingForAHand()->onPlateOf($owner)->onHorizonOf(User::factory()->create(), addedBy: $owner)->create(['title' => 'Added later by '.$owner->id])),
     )->assertSee('Added later by');
 });
@@ -35,8 +35,8 @@ test('the people page runs the same number of queries however many people and te
     User::factory()->count(2)->inTeam(Team::factory()->ledBy(User::factory()->create())->create())->create();
 
     $this->assertQueryCountStaysTheSame(
-        visiting: fn () => $this->actingAs($admin->fresh())->get(route('people'))->assertOk(),
-        afterAdding: fn () => collect(range(1, 3))->each(fn () => User::factory()->count(2)->inTeam(Team::factory()->ledBy(User::factory()->create())->create())->create(['surname' => 'McAddedLater'])),
+        visit: fn () => $this->actingAs($admin->fresh())->get(route('people'))->assertOk(),
+        revisitAfterChanging: fn () => collect(range(1, 3))->each(fn () => User::factory()->count(2)->inTeam(Team::factory()->ledBy(User::factory()->create())->create())->create(['surname' => 'McAddedLater'])),
     )->assertSee('McAddedLater');
 });
 
@@ -51,7 +51,7 @@ test('the overview runs the same number of queries however many people and areas
     $anArea('McFirst');
 
     $this->assertQueryCountStaysTheSame(
-        visiting: fn () => $this->actingAs($head->fresh())->get(route('overview'))->assertOk(),
-        afterAdding: fn () => collect(['McAddedLater', 'McAddedLaterStill'])->each($anArea),
+        visit: fn () => $this->actingAs($head->fresh())->get(route('overview'))->assertOk(),
+        revisitAfterChanging: fn () => collect(['McAddedLater', 'McAddedLaterStill'])->each($anArea),
     )->assertSee('McAddedLaterStill');
 });
