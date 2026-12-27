@@ -56,7 +56,7 @@ RUN composer install \
 
 ### Build JS/css assets
 #- node:26 (LTS) digest-pinned 2026-12-14; Dependabot (docker ecosystem) raises PRs to move the pin
-FROM node:26@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff as frontend
+FROM node:26@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 as frontend
 
 # workaround for mix.version() webpack bug
 RUN ln -s /home/node/public /public
